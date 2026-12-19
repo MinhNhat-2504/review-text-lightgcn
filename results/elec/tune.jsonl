@@ -1,0 +1,12 @@
+{"model": "lgn_early_review_clean", "seed": 0, "lr": 0.005, "reg": 0.001, "best_val_recall20": 0.027947363468943335, "best_epoch": 26, "train_time_s": 435.083105802536}
+{"model": "lgn_early_review_clean", "seed": 0, "lr": 0.005, "reg": 0.01, "best_val_recall20": 0.028952112977946746, "best_epoch": 56, "train_time_s": 771.0328707695007}
+{"model": "lgn_early_review_clean", "seed": 0, "lr": 0.005, "reg": 0.03, "best_val_recall20": 0.027548182389966275, "best_epoch": 50, "train_time_s": 709.9110369682312}
+{"model": "lgn_early_review_clean", "seed": 0, "lr": 0.005, "reg": 0.1, "best_val_recall20": 0.022952520139211896, "best_epoch": 26, "train_time_s": 437.3235421180725}
+{"model": "text_bpr_review_clean", "seed": 0, "lr": 0.005, "reg": 0.001, "best_val_recall20": 0.0017087975508267826, "best_epoch": 60, "train_time_s": 499.86629009246826}
+{"model": "text_bpr_review_clean", "seed": 0, "lr": 0.005, "reg": 0.01, "best_val_recall20": 0.0016167530358215923, "best_epoch": 52, "train_time_s": 522.7103290557861}
+{"model": "text_bpr_review_clean", "seed": 0, "lr": 0.005, "reg": 0.03, "best_val_recall20": 0.0014997207528402955, "best_epoch": 60, "train_time_s": 620.9384138584137}
+{"model": "text_bpr_review_clean", "seed": 0, "lr": 0.005, "reg": 0.1, "best_val_recall20": 0.0010173243279545886, "best_epoch": 30, "train_time_s": 376.04898381233215}
+{"model": "lgn_late_review_clean", "seed": 0, "lr": 0.005, "reg": 0.001, "best_val_recall20": 0.021328256358914072, "best_epoch": 12, "train_time_s": 1795.648469209671}
+{"model": "lgn_late_review_clean", "seed": 0, "lr": 0.005, "reg": 0.01, "best_val_recall20": 0.022730584697849013, "best_epoch": 14, "train_time_s": 682.3135635852814}
+{"model": "lgn_late_review_clean", "seed": 0, "lr": 0.005, "reg": 0.03, "best_val_recall20": 0.021896599022657972, "best_epoch": 18, "train_time_s": 783.5803430080414}
+{"model": "lgn_late_review_clean", "seed": 0, "lr": 0.005, "reg": 0.1, "best_val_recall20": 0.021635449228631906, "best_epoch": 10, "train_time_s": 603.1763751506805}

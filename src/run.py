@@ -31,6 +31,7 @@ ap.add_argument("--patience", type=int, default=5)
 ap.add_argument("--tag", default="")
 ap.add_argument("--eval_every", type=int, default=5)
 ap.add_argument("--val_only", action="store_true")
+ap.add_argument("--save_emb", action="store_true")
 args = ap.parse_args()
 
 dd = os.path.join("data", args.name)
@@ -120,5 +121,9 @@ for spec in args.models:
         else:
             top = topk_scores(U, I, test_users, mask_test, 20)
             save(key, seed, top, extra)
+            if args.save_emb:
+                os.makedirs(os.path.join(rd, "emb"), exist_ok=True)
+                np.savez(os.path.join(rd, "emb", f"{key}_s{seed}.npz"),
+                         U=U.cpu().numpy().astype(np.float16), I=I.cpu().numpy().astype(np.float16))
         del U, I
         torch.cuda.empty_cache()

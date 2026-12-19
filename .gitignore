@@ -5,3 +5,4 @@ __pycache__/
 results/*/train.log
 results/*/*.out
 results/*/dev_old/
+results/*/emb/

@@ -44,7 +44,8 @@ METRICS = ["recall@10", "ndcg@10", "hr@10", "precision@10", "recall@20", "ndcg@2
 
 ORDER = ["pop", "mf", "lightgcn", "text_knn_review_clean", "text_knn_meta", "text_bpr_review_clean",
          "text_bpr_meta", "lgn_early_review_clean", "lgn_early_meta", "lgn_late_review_clean",
-         "lgn_late_meta", "lgn_early_review_leaky", "lgn_late_review_leaky"]
+         "lgn_late_meta", "hybrid_review_clean", "hybrid_meta", "text_knn_review_leaky",
+         "lgn_early_review_leaky", "lgn_late_review_leaky", "hybrid_review_leaky"]
 keys = [k for k in ORDER if k in runs] + [k for k in runs if k not in ORDER]
 
 # ---------------------------------------------------------------- main table
@@ -73,7 +74,9 @@ PAIRS = [("lightgcn", "mf"), ("lightgcn", "pop"),
          ("lgn_early_meta", "lgn_early_review_clean"),
          ("text_bpr_review_clean", "lightgcn"), ("text_bpr_meta", "lightgcn"),
          ("lgn_early_review_leaky", "lgn_early_review_clean"),
-         ("lgn_late_review_leaky", "lgn_late_review_clean")]
+         ("lgn_late_review_leaky", "lgn_late_review_clean"),
+         ("hybrid_review_clean", "lightgcn"), ("hybrid_meta", "lightgcn"),
+         ("hybrid_review_leaky", "hybrid_review_clean")]
 trows = []
 for a, b in PAIRS:
     if a not in runs or b not in runs:
@@ -178,9 +181,11 @@ LAB = {"pop": "Pop", "mf": "BPR-MF", "lightgcn": "LightGCN",
        "lgn_early_review_clean": "LGN-Early (review)", "lgn_early_meta": "LGN-Early (meta)",
        "lgn_late_review_clean": "LGN-Late (review)", "lgn_late_meta": "LGN-Late (meta)",
        "lgn_early_review_leaky": "LGN-Early (review, leaky)", "lgn_late_review_leaky": "LGN-Late (review, leaky)",
-       "text_knn_review_clean": "SBERT-kNN (review)", "text_knn_meta": "SBERT-kNN (meta)"}
-FIGM = [k for k in ["pop", "lightgcn", "text_bpr_meta", "lgn_early_review_clean", "lgn_early_meta",
-                    "lgn_late_review_clean"] if k in runs]
+       "text_knn_review_clean": "SBERT-kNN (review)", "text_knn_meta": "SBERT-kNN (meta)",
+       "text_knn_review_leaky": "SBERT-kNN (review, leaky)", "hybrid_review_clean": "Hybrid (review)",
+       "hybrid_meta": "Hybrid (meta)", "hybrid_review_leaky": "Hybrid (review, leaky)"}
+FIGM = [k for k in ["pop", "mf", "lightgcn", "lgn_early_review_clean", "lgn_late_review_clean",
+                    "text_knn_meta", "hybrid_meta"] if k in runs]
 plt.rcParams.update({"font.family": "serif", "font.size": 9})
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
 w = 0.8 / max(len(FIGM), 1)
