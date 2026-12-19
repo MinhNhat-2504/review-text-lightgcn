@@ -1,0 +1,6 @@
+{"model": "mf", "seed": 0, "lr": 0.005, "reg": 0.0001, "best_val_recall20": 0.009204694698389347, "best_epoch": 4, "train_time_s": 130.25435733795166}
+{"model": "mf", "seed": 0, "lr": 0.005, "reg": 0.001, "best_val_recall20": 0.008877437397794239, "best_epoch": 4, "train_time_s": 129.89528918266296}
+{"model": "mf", "seed": 0, "lr": 0.005, "reg": 0.01, "best_val_recall20": 0.019578199921304603, "best_epoch": 110, "train_time_s": 1685.8042736053467}
+{"model": "mf", "seed": 0, "lr": 0.001, "reg": 0.0001, "best_val_recall20": 0.008422073840519028, "best_epoch": 28, "train_time_s": 181.92597222328186}
+{"model": "mf", "seed": 0, "lr": 0.001, "reg": 0.001, "best_val_recall20": 0.008234608819942825, "best_epoch": 14, "train_time_s": 158.13595151901245}
+{"model": "mf", "seed": 0, "lr": 0.001, "reg": 0.01, "best_val_recall20": 0.007820910831543966, "best_epoch": 12, "train_time_s": 171.23027181625366}
