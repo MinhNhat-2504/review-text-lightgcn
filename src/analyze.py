@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
+from scipy.stats import ttest_rel, wilcoxon
 
 name = sys.argv[1] if len(sys.argv) > 1 else "elec"
 dd, rd = os.path.join("data", name), os.path.join("results", name)
@@ -85,10 +85,14 @@ for a, b in PAIRS:
         x, y = per_user(a, mname), per_user(b, mname)
         d = x - y
         boot = np.array([d[rng.integers(0, len(d), len(d))].mean() for _ in range(2000)])
-        p = wilcoxon(x, y, zero_method="zsplit").pvalue if np.any(d != 0) else 1.0
+        # paired t-test on the per-user differences: tests the MEAN difference, i.e. the
+        # quantity that is reported (Wilcoxon kept as a secondary check of the median shift)
+        p = ttest_rel(x, y).pvalue if np.any(d != 0) else 1.0
+        pw = wilcoxon(x, y, zero_method="zsplit").pvalue if np.any(d != 0) else 1.0
         trows.append({"a": a, "b": b, "metric": mname, "mean_a": x.mean(), "mean_b": y.mean(),
                       "diff": d.mean(), "rel_%": 100 * d.mean() / max(y.mean(), 1e-12),
-                      "ci_lo": np.quantile(boot, .025), "ci_hi": np.quantile(boot, .975), "p": p})
+                      "ci_lo": np.quantile(boot, .025), "ci_hi": np.quantile(boot, .975), "p": p,
+                      "p_wilcoxon": pw})
 tests = pd.DataFrame(trows)
 if len(tests):
     # Holm correction across all comparisons
@@ -186,23 +190,29 @@ LAB = {"pop": "Pop", "mf": "BPR-MF", "lightgcn": "LightGCN",
        "hybrid_meta": "Hybrid (meta)", "hybrid_review_leaky": "Hybrid (review, leaky)"}
 FIGM = [k for k in ["pop", "mf", "lightgcn", "lgn_early_review_clean", "lgn_late_review_clean",
                     "text_knn_meta", "hybrid_meta"] if k in runs]
-plt.rcParams.update({"font.family": "serif", "font.size": 9})
-fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
-w = 0.8 / max(len(FIGM), 1)
+plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]  # fixed slot order
+fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+w = 0.84 / max(len(FIGM), 1)
 for n, k in enumerate(FIGM):
-    d = ug[ug.model == k]
-    axes[0].bar(np.arange(len(ulab)) + n * w, d["ndcg@20"], w, label=LAB.get(k, k))
-    d = ig[ig.model == k]
-    axes[1].bar(np.arange(len(ilab)) + n * w, d["hit@20"], w, label=LAB.get(k, k))
-axes[0].set_xticks(np.arange(len(ulab)) + w * (len(FIGM) - 1) / 2, ulab)
-axes[0].set_xlabel("User train interactions")
-axes[0].set_ylabel("NDCG@20")
-axes[1].set_xticks(np.arange(len(ilab)) + w * (len(FIGM) - 1) / 2, ilab)
-axes[1].set_xlabel("Item train interactions (= train reviews)")
-axes[1].set_ylabel("Item-level Hit@20")
+    kw = dict(width=w, color=PALETTE[n], edgecolor="white", linewidth=0.6, label=LAB.get(k, k), zorder=3)
+    axes[0].bar(np.arange(len(ulab)) + n * w, ug[ug.model == k]["ndcg@20"].values * 100, **kw)
+    axes[1].bar(np.arange(len(ilab)) + n * w, ig[ig.model == k]["hit@20"].values * 100, **kw)
+for ax in axes:
+    ax.grid(axis="y", color="#dddddd", linewidth=0.5, zorder=0)
+    ax.tick_params(length=0)
+axes[0].set_xticks(np.arange(len(ulab)) + w * (len(FIGM) - 1) / 2, ["1–2", "3–5", "6–10", ">10"])
+axes[0].set_xlabel("Training interactions of the test user")
+axes[0].set_ylabel("NDCG@20 (×100)")
+axes[0].set_title("(a) By user activity", fontsize=9)
+axes[1].set_xticks(np.arange(len(ilab)) + w * (len(FIGM) - 1) / 2, ["≤10", "11–50", "51–200", ">200"])
+axes[1].set_xlabel("Training interactions of the test item")
+axes[1].set_ylabel("Item-level Hit@20 (×100, log scale)")
 axes[1].set_yscale("log")
-axes[0].legend(fontsize=7, frameon=False, ncol=1)
-fig.tight_layout()
+axes[1].set_title("(b) By item popularity", fontsize=9)
+h, l = axes[0].get_legend_handles_labels()
+fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=8)
+fig.tight_layout(rect=(0, 0.13, 1, 1))
 fig.savefig(os.path.join(fd, "groups.pdf"))
 fig.savefig(os.path.join(fd, "groups.png"), dpi=200)
 print("saved figures")
