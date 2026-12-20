@@ -1,6 +1,6 @@
 # review-text-lightgcn
 
-Code for the manuscript *When Does Review Text Help Graph Collaborative Filtering? A Leakage-Controlled Re-Evaluation of LightGCN with Sentence-BERT on Amazon Electronics* (under review).
+Code for the manuscript *When Does Review Text Help Graph Collaborative Filtering? A Leakage-Controlled Re-Evaluation of LightGCN with Sentence-BERT on Amazon Electronics*.
 
 The code compares LightGCN with and without Sentence-BERT text from reviews or product metadata. It uses a global temporal split and builds item text only from reviews written before the validation cut-off. It also has a leaky control that builds item text from all reviews.
 
@@ -53,7 +53,9 @@ python src/embed_text.py elec
 
 `<src>` is one of `review_clean`, `review_leaky` or `meta`.
 
-Hyperparameters were chosen on validation Recall@20 with seed 0. `tune.sh` and `tune_cf.sh` hold the grids (`--val_only`). The final runs use these settings:
+Hyperparameters were chosen on validation Recall@20 with seed 0. [tune.sh](scripts/legacy/tune.sh) and [tune_cf.sh](scripts/legacy/tune_cf.sh) hold the grids (`--val_only`). The original queue, resume and tuning scripts are in [scripts/legacy](scripts/legacy/). They expect Git Bash, a Windows virtual environment at `.venv` and the repository root as the working directory.
+
+The final runs use these settings:
 
 ```bash
 python src/run.py elec --models lightgcn --seeds 0 1 2 3 4 --reg 0.01 --lr 0.005 \
