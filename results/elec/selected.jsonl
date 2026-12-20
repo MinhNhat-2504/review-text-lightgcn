@@ -4,3 +4,4 @@
 {"family": "text_bpr_review_clean", "reg": 0.001, "val": 0.001709}
 {"family": "lgn_late_review_clean", "reg": 0.01, "val": 0.022731}
 {"family": "hybrid_meta", "alpha": 0.75}
+{"family": "hybrid_review_clean", "alpha": 0.3}

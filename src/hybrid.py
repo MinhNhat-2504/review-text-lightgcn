@@ -69,10 +69,10 @@ for src in srcs:
         if best_alpha is None:  # select alpha on validation, seed 0
             vals = {}
             for a in ALPHAS:
-                top = topk_scores(None, None, val_users, mask_val, 20, extra=ranker(U, I, P, T, a))
+                top = topk_scores(None, None, val_users, mask_val, 20, batch=512, extra=ranker(U, I, P, T, a))
                 vals[a] = metrics_from_topk(top, val_truth, val_users)["recall@20"].mean()
                 # descriptive trade-off on test for the same seed
-                tt = topk_scores(None, None, test_users, mask_test, 20, extra=ranker(U, I, P, T, a))
+                tt = topk_scores(None, None, test_users, mask_test, 20, batch=512, extra=ranker(U, I, P, T, a))
                 m = metrics_from_topk(tt, test_truth, test_users)
                 hit = (tt[pr] == pi[:, None]).any(1)
                 rows.append({"src": src, "alpha": a, "val_recall@20": vals[a], "test_recall@20": m["recall@20"].mean(),
@@ -81,7 +81,7 @@ for src in srcs:
                 print(rows[-1], flush=True)
             best_alpha = max(vals, key=vals.get)
             print(f"{src}: selected alpha {best_alpha}", flush=True)
-        top = topk_scores(None, None, test_users, mask_test, 20, extra=ranker(U, I, P, T, best_alpha))
+        top = topk_scores(None, None, test_users, mask_test, 20, batch=512, extra=ranker(U, I, P, T, best_alpha))
         m = metrics_from_topk(top, test_truth, test_users)
         np.savez_compressed(os.path.join(rd, f"hybrid_{src}_s{seed}.npz"), users=test_users, top=top.astype(np.int32),
                             **{k: v.astype(np.float32) for k, v in m.items()})
@@ -89,5 +89,8 @@ for src in srcs:
               f"N@20 {m['ndcg@20'].mean():.4f}", flush=True)
     with open(os.path.join(rd, "selected.jsonl"), "a") as f:
         f.write(json.dumps({"family": f"hybrid_{src}", "alpha": best_alpha}) + "\n")
-os.makedirs(os.path.join(rd, "analysis"), exist_ok=True)
-pd.DataFrame(rows).to_csv(os.path.join(rd, "analysis", "hybrid_tradeoff.csv"), index=False)
+    # append this source's trade-off rows (keeps earlier sources if the run is interrupted)
+    tp_csv = os.path.join(rd, "analysis", "hybrid_tradeoff.csv")
+    old = pd.read_csv(tp_csv) if os.path.exists(tp_csv) else pd.DataFrame()
+    old = old[old.src != src] if len(old) else old
+    pd.concat([old, pd.DataFrame([r for r in rows if r["src"] == src])]).to_csv(tp_csv, index=False)
